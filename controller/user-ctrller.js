@@ -108,32 +108,37 @@ export const loginUser = async (req, res) => {
 
 export const updateUser = async (req, res) => {
   let userId = req.params.id
-  const { name, email, phone, password, country, state } = req.body
+  const { name, email, phoneNumber, password, country, state, address, username } = req.body
   try {
-    let user = await student.findById(userId)
-      if(!user){
-        return res.status(404).json({ message: "User Not Found" })
-        //Update only required fields
+    let user = await student.findByIdAndUpdate(userId)
+    if (!user) {
+      return res.status(404).json({ message: "User Not Found" })
+    };
+        //Update required fields
         user.name = name || user.name
         user.email = email || user.email
-        user.phone = phone || user.phone
+        user.phoneNumber = phoneNumber || user.phone
         user.password = password || user.password
         user.country = country || user.country
         user.state = state || user.state
+        user.address = address || user.address;
+        user.username = username || user.username;
         await user.save()
         res.status(200).json({
           message: "User updated successfully",
           user: {
             id: user._id,
-            name: user._name,
-            email: user._email,
-            phone: user._phone,
-            country: user._country,
-            state:user._state
+            name: user.name,
+            email: user.email,
+            phoneNumber: user.phoneNumber,
+            country: user.country,
+            state: user.state,
+            address: user.address,
+            username: user.username
           }
         })
     }
-  } catch (error) {
+   catch (error) {
     res.status(500).json({message:error.message})
   }
 }
@@ -142,12 +147,12 @@ export const updateUser = async (req, res) => {
 export const deleteUser = async (req, res) => {
   const userId = req.params.id
   try {
-    const user = await student.findById(userId)
-    if (!user) {
+    const existingUser = await student.findByIdAndDelete(userId)
+    if (!existingUser) {
       return res.status(404).json({message:"User does not exist"})
     }
-    await user.deleteOne()
-    res.status(200).json({message:"user deleted successfully"})
+    // await user.deleteOne()
+    res.status(200).json({message:"User deleted successfully"})
   } catch (error) {
     res.status(500).json({message:error.message})
   }
