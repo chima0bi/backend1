@@ -9,6 +9,6 @@ const productSchema = new mongoose.Schema({
   category: { type: String},
 },
 {timestamps:true}
-);
+); 
 
 export const Product = mongoose.model('product', productSchema)

@@ -9,13 +9,31 @@ import product from "./route/product_Route.js";
 
 const app = express();
 
+const AllowedOrigins = ["http://localhost:5173", "http://localhost:5173"]; // restrict to my dev origin
+
 //Middleware
 app.use(express.json());
-app.use(cors({ origin: "http://localhost:5173" })); // restrict to my dev origin
-app.use((req, res, next) => {
-  console.log(`${req.method} ${req.url}`);
-  next();
-});
+
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      if (!origin) return callback(null, true); //mobile apps, postman
+      if (AllowedOrigins.includes(origin)) {
+        return callback(null, true);
+      } else {
+        return callback(new Error("Not Allowed by CORS"));
+      }
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+
+// app.use((req, res, next) => {
+//   console.log(`${req.method} ${req.url}`);
+//   next();
+// });
 
 //Routes
 app.use("/api/user", userRoute);

@@ -56,6 +56,7 @@ export const getAllStudents = async (req, res) => {
     let AllStudents = await student.find();
     res.status(200).json({ message: "All students retrieved", AllStudents });
   } catch (error) {
+    console.error("getAllStudents error:", error);
     res.status(500).json({ message: "Server Error", error });
   }
 };
